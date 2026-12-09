@@ -9,6 +9,7 @@ enum ScreenMode: String, CaseIterable, Identifiable {
     case nightLight = "light"
     case police     = "police"
     case sos        = "sos"
+    case marquee    = "marquee"
 
     var id: String { rawValue }
 
@@ -17,10 +18,11 @@ enum ScreenMode: String, CaseIterable, Identifiable {
         case .nightLight: return "夜灯"
         case .police:     return "警灯"
         case .sos:        return "摩斯求救"
+        case .marquee:    return "滚动字幕"
         }
     }
 
-    /// 应急模式默认常亮（不自动退出）
+    /// 应急模式与滚动字幕固定常亮（不自动退出）
     var forcesAlwaysOn: Bool { self != .nightLight }
 }
 
@@ -94,8 +96,8 @@ final class SignalEngine: ObservableObject {
         stop()
 
         switch mode {
-        case .nightLight:
-            return
+        case .nightLight, .marquee:
+            return                 // 这两种模式不用信号引擎（字幕由 MarqueeView 负责）
         case .police:
             segments = Self.policeSegments
             usesTorch = false          // 警灯效果始终画在屏幕上
