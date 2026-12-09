@@ -230,7 +230,7 @@ struct SettingsView: View {
                 Slider(
                     value: $store.marqueeFontSize,
                     in: SettingsStore.fontSizeRange,
-                    step: 4
+                    step: 8
                 )
             }
             .padding(.vertical, 4)
