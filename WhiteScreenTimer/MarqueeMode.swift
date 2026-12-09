@@ -185,6 +185,8 @@ struct MarqueeView: View {
         GeometryReader { geo in
             let area = geo.size
 
+            let shown = effectiveFont(for: area)
+
             ZStack(alignment: .topLeading) {
                 Color.clear
 
@@ -192,7 +194,7 @@ struct MarqueeView: View {
                     let elapsed = max(0, context.date.timeIntervalSince(startDate))
                     let point = placement(elapsed: elapsed, area: area)
 
-                    label
+                    label(size: shown)
                         .fixedSize()
                         .offset(x: point.x, y: point.y)
                 }
@@ -201,7 +203,7 @@ struct MarqueeView: View {
             .clipped()
             // 用一层透明副本量出文字尺寸（只随文字/字号变化，不参与逐帧刷新）
             .overlay(alignment: .topLeading) {
-                label
+                label(size: shown)
                     .fixedSize()
                     .opacity(0)
                     .allowsHitTesting(false)
@@ -228,15 +230,21 @@ struct MarqueeView: View {
 
     // MARK: 文字外观
 
-    private var label: some View {
+    private func label(size: CGFloat) -> some View {
         Text(displayText)
-            .font(.system(size: fontSize, weight: template.weight, design: template.design))
+            .font(.system(size: size, weight: template.weight, design: template.design))
             .tracking(template.tracking)
             .foregroundStyle(template.textGradient)
             .shadow(color: (template.glow ?? .clear).opacity(template.glow == nil ? 0 : 0.85), radius: template.glow == nil ? 0 : 16)
             .shadow(color: (template.glow ?? .clear).opacity(template.glow == nil ? 0 : 0.45), radius: template.glow == nil ? 0 : 34)
-            .padding(.vertical, fontSize * 0.16)
-            .padding(.horizontal, fontSize * 0.22)
+            .padding(.vertical, size * 0.16)
+            .padding(.horizontal, size * 0.22)
+    }
+
+    /// 字号按屏幕高度收一下：横屏时超大字也不会被上下裁掉半截
+    private func effectiveFont(for area: CGSize) -> CGFloat {
+        let limit = max(24, area.height / 1.6)
+        return min(fontSize, limit)
     }
 
     private var displayText: String {
