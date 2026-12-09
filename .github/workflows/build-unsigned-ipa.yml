@@ -4,8 +4,6 @@ name: Build unsigned IPA
 # 产出"未签名 ipa"，再用 Sideloadly / AltStore 用你自己的 Apple ID 签名安装。
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -65,19 +63,22 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0
-          name: 自动夜灯 v1.2.0
+          tag_name: v1.2.1
+          name: 自动夜灯 v1.2.1
           make_latest: true
           files: WhiteScreenTimer-unsigned.ipa
           body: |
-            ## 自动夜灯 v1.2.0（未签名 ipa）
+            ## 自动夜灯 v1.2.1（未签名 ipa）
 
-            ### 本版新增：滚动字幕模式
+            ### 本版更新
+            - 滚动字幕的字号上限从 180 pt 提高到 **480 pt**：原来拉到最大还嫌小，现在可以让一个字占到屏幕高度的一半左右
+
+            ### 滚动字幕模式
             - 整屏循环滚动一段自定义文字，适合店铺告示、路况提示、活动口播、生日祝福
             - **横屏 / 竖屏**可选：选横屏会自动旋转到横向显示
             - **滚动方向**：向左 / 向右 / 向上 / 向下
             - **滚动速度**：20–400 点/秒可调（默认 110）
-            - **字体大小**：24–180 pt 可调（默认 76）
+            - **字体大小**：24–480 pt 可调（默认 76；调到 300 以上时单个汉字约有半屏高，适合远距离观看）
             - **6 套样式模板**：霓虹紫 / 极光 / 落日 / 赛博绿 / 鎏金 / 极简白（各自带渐变背景、渐变文字与外发光）
             - 字幕模式固定常亮，不自动退出
 
