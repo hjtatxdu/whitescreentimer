@@ -30,20 +30,44 @@ struct ContentView: View {
     /// 引擎接管时用引擎给的颜色（警灯红蓝 / 摩斯黑白），否则用设置色调
     private var screenColor: Color { engine.screenColor ?? baseColor }
 
+    /// 当前是否滚动字幕模式
+    private var isMarquee: Bool { store.mode == .marquee }
+
+    private var marqueeTemplate: MarqueeTemplate {
+        MarqueeTemplate.template(id: store.marqueeTemplateID)
+    }
+
+    /// 背景实际是否偏亮（决定提示文字的明暗）
+    private var backgroundIsLight: Bool {
+        isMarquee ? marqueeTemplate.isLightBackground : baseColor.isLightBackground
+    }
+
     private var hintColor: Color {
-        baseColor.isLightBackground
+        backgroundIsLight
             ? Color.black.opacity(0.22 * hintOpacity)
             : Color.white.opacity(0.45 * hintOpacity)
     }
 
     var body: some View {
-        screenColor
-            .ignoresSafeArea()
+        backgroundLayer
             .contentShape(Rectangle())
             // 界面保持纯色、不放任何按钮；长按 1.2 秒呼出设置
             .onLongPressGesture(minimumDuration: 1.2) {
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 showSettings = true
+            }
+            .overlay {
+                // 滚动字幕
+                if isMarquee {
+                    MarqueeView(
+                        text: store.marqueeText,
+                        template: marqueeTemplate,
+                        fontSize: CGFloat(store.marqueeFontSize),
+                        speed: CGFloat(store.marqueeSpeed),
+                        direction: store.marqueeDirection
+                    )
+                    .allowsHitTesting(false)
+                }
             }
             .overlay {
                 if !didShowHint {
@@ -62,6 +86,7 @@ struct ContentView: View {
             }
             .onAppear {
                 start()
+                applyOrientation()
                 revealHintOnceIfNeeded()
             }
             .onReceive(ticker) { _ in
@@ -92,6 +117,10 @@ struct ContentView: View {
             .onChange(of: store.mode) { _ in
                 guard !finished else { return }
                 start()      // 切换模式：重开倒计时并重启信号
+                applyOrientation()
+            }
+            .onChange(of: store.marqueeOrientation) { _ in
+                applyOrientation()
             }
             .onChange(of: store.morseTorch) { _ in
                 guard !finished else { return }
@@ -104,6 +133,19 @@ struct ContentView: View {
             }
             .statusBarHidden(true)
             .persistentSystemOverlays(.hidden)
+    }
+
+    // MARK: - 背景
+
+    @ViewBuilder
+    private var backgroundLayer: some View {
+        if isMarquee {
+            marqueeTemplate.backgroundGradient
+                .ignoresSafeArea()
+        } else {
+            screenColor
+                .ignoresSafeArea()
+        }
     }
 
     // MARK: - 计时与信号控制
@@ -126,6 +168,12 @@ struct ContentView: View {
         engine.start(mode: store.mode, useTorch: store.morseTorch)
     }
 
+    /// 滚动字幕可以选横屏，其它模式一律竖屏
+    private func applyOrientation() {
+        let mask: UIInterfaceOrientationMask = isMarquee ? store.marqueeOrientation.mask : .portrait
+        OrientationManager.shared.apply(mask)
+    }
+
     private func checkDeadline() {
         guard !finished, let deadline else { return }
         if Date() >= deadline {
@@ -141,6 +189,7 @@ struct ContentView: View {
         } else {
             BrightnessController.shared.brighten(duration: boostDuration)
             restartSignal()
+            applyOrientation()
         }
     }
 
