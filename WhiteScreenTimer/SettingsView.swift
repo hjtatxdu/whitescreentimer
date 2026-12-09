@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 设置页：模式（夜灯 / 警灯 / 摩斯求救）、屏幕色调、常亮、退出时间
+/// 设置页：模式（夜灯 / 警灯 / 摩斯求救 / 滚动字幕）、字幕参数、屏幕色调、常亮、退出时间
 struct SettingsView: View {
 
     @EnvironmentObject private var store: SettingsStore
@@ -46,9 +46,13 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("应急模式")
+                    Text("模式")
                 } footer: {
                     Text(modeFooter)
+                }
+
+                if store.mode == .marquee {
+                    marqueeSections
                 }
 
                 if store.mode == .nightLight {
@@ -98,7 +102,7 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("常亮")
                             Text(store.mode.forcesAlwaysOn
-                                 ? "应急模式固定常亮，不可关闭"
+                                 ? "本模式固定常亮，不可关闭"
                                  : "夜灯独立设置，开启后不会自动退出")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -109,7 +113,7 @@ struct SettingsView: View {
                     Text("常亮")
                 } footer: {
                     Text(store.mode.forcesAlwaysOn
-                         ? "警灯与摩斯求救属于应急模式，始终常亮，不执行退出时间。"
+                         ? "警灯、摩斯求救与滚动字幕固定常亮，不执行退出时间。"
                          : "开启「常亮」后，App 会一直保持在当前画面与最高亮度，不执行下面的退出时间；关闭时按 Home 键或上滑回桌面。")
                 }
 
@@ -142,6 +146,108 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - 滚动字幕
+
+    @ViewBuilder
+    private var marqueeSections: some View {
+        Section {
+            TextField("输入要滚动的文字", text: $store.marqueeText)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(QuickText.samples, id: \.self) { sample in
+                        Button(sample) {
+                            store.marqueeText = sample
+                        }
+                        .font(.caption)
+                        .buttonStyle(.bordered)
+                        .lineLimit(1)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        } header: {
+            Text("文字内容")
+        } footer: {
+            Text("文字超出屏幕宽度时会一直循环滚动。")
+        }
+
+        Section {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 104), spacing: 10)],
+                spacing: 12
+            ) {
+                ForEach(MarqueeTemplate.all) { template in
+                    Button {
+                        store.marqueeTemplateID = template.id
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    } label: {
+                        TemplateChip(template: template, isSelected: store.marqueeTemplateID == template.id)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 6)
+        } header: {
+            Text("样式模板")
+        }
+
+        Section {
+            Picker("方向", selection: $store.marqueeDirection) {
+                ForEach(MarqueeDirection.allCases) { direction in
+                    Text(direction.title).tag(direction)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("滚动速度")
+                    Spacer()
+                    Text("\(Int(store.marqueeSpeed)) 点/秒")
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                Slider(
+                    value: $store.marqueeSpeed,
+                    in: SettingsStore.speedRange,
+                    step: 10
+                )
+            }
+            .padding(.vertical, 4)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("字体大小")
+                    Spacer()
+                    Text("\(Int(store.marqueeFontSize)) pt")
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                Slider(
+                    value: $store.marqueeFontSize,
+                    in: SettingsStore.fontSizeRange,
+                    step: 4
+                )
+            }
+            .padding(.vertical, 4)
+
+            Picker("屏幕方向", selection: $store.marqueeOrientation) {
+                ForEach(MarqueeOrientation.allCases) { orientation in
+                    Text(orientation.title).tag(orientation)
+                }
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("滚动与排版")
+        } footer: {
+            Text("选「横屏」后手机会自动转到横向显示字幕，退出字幕模式或回到其它模式会自动转回竖屏。")
+        }
+    }
+
     private var modeFooter: String {
         switch store.mode {
         case .nightLight:
@@ -152,6 +258,8 @@ struct SettingsView: View {
             return store.morseTorch
                 ? "摩斯求救：屏幕与手机闪光灯同时闪，播放三短、三长、三短（SOS 国际通用求救信号），循环滚动。"
                 : "摩斯求救：仅屏幕闪烁，播放三短、三长、三短（SOS 国际通用求救信号），循环滚动。"
+        case .marquee:
+            return "滚动字幕：整屏循环滚动一段文字，适合店铺告示、活动提示、生日祝福等场景，默认常亮不退出。"
         }
     }
 
@@ -189,6 +297,57 @@ private struct ToneSwatch: View {
             Text(tone.name)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - 常用文案
+
+private enum QuickText {
+    static let samples = [
+        "欢迎光临",
+        "前方施工 减速慢行",
+        "生日快乐 🎂",
+        "正在直播 请勿打扰"
+    ]
+}
+
+// MARK: - 字幕模板卡片
+
+private struct TemplateChip: View {
+    let template: MarqueeTemplate
+    let isSelected: Bool
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(template.backgroundGradient)
+
+                Text("Aa 字幕")
+                    .font(.system(size: 15, weight: template.weight, design: template.design))
+                    .tracking(0.5)
+                    .foregroundStyle(template.textGradient)
+                    .shadow(
+                        color: (template.glow ?? .clear).opacity(template.glow == nil ? 0 : 0.8),
+                        radius: template.glow == nil ? 0 : 8
+                    )
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 6)
+            }
+            .frame(height: 52)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(
+                        isSelected ? Color.accentColor : Color.black.opacity(0.10),
+                        lineWidth: isSelected ? 2.5 : 0.8
+                    )
+            )
+
+            Text(template.name)
+                .font(.caption2)
+                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
         }
     }
 }
