@@ -25,7 +25,7 @@ final class SettingsStore: ObservableObject {
 
     // 滚动字幕取值范围
     static let speedRange: ClosedRange<Double> = 20...400
-    static let fontSizeRange: ClosedRange<Double> = 24...180
+    static let fontSizeRange: ClosedRange<Double> = 24...480
 
     /// 模式：只记录用户选择，不再改写「常亮」
     @Published var mode: ScreenMode {
