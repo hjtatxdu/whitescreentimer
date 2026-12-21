@@ -182,6 +182,54 @@ struct StartModeIntent: AppIntent {
     }
 }
 
+// MARK: - 意图：零参数直达（语音最稳的写法）
+
+/// 一句话直达夜灯，不带任何参数，Siri 匹配成功率最高
+struct StartNightLightIntent: AppIntent {
+    static var title: LocalizedStringResource = "打开夜灯"
+    static var description = IntentDescription("整屏柔光、亮度拉满，并开始倒计时。")
+    static var openAppWhenRun: Bool = true
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        var request = VoiceRequest()
+        request.mode = .nightLight
+        await MainActor.run { VoiceCenter.apply(request) }
+        return .result()
+    }
+}
+
+struct StartPoliceIntent: AppIntent {
+    static var title: LocalizedStringResource = "打开警灯"
+    static var description = IntentDescription("整屏红蓝交替爆闪，模拟警车警示灯。")
+    static var openAppWhenRun: Bool = true
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        var request = VoiceRequest()
+        request.mode = .police
+        await MainActor.run { VoiceCenter.apply(request) }
+        return .result()
+    }
+}
+
+struct StartSOSIntent: AppIntent {
+    static var title: LocalizedStringResource = "打开摩斯求救"
+    static var description = IntentDescription("循环发出 SOS（三短三长三短）求救信号。")
+    static var openAppWhenRun: Bool = true
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        var request = VoiceRequest()
+        request.mode = .sos
+        await MainActor.run { VoiceCenter.apply(request) }
+        return .result()
+    }
+}
+
 // MARK: - 意图：直接滚动显示一句话
 
 struct StartMarqueeIntent: AppIntent {
@@ -285,17 +333,37 @@ struct StopNightLightIntent: AppIntent {
 
 // MARK: - 语音短语（装好 App 后第一次打开即注册）
 
+/// 短语刻意写成"零参数"的固定句子：Siri 只需命中一句话，不必再做参数解析，
+/// 在侧载安装的 App 上成功率明显高于带 \(.$mode) 之类参数的写法。
 struct AutoNightLightShortcuts: AppShortcutsProvider {
 
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
-            intent: StartModeIntent(),
+            intent: StartNightLightIntent(),
             phrases: [
-                "用\(.applicationName)打开\(\.$mode)",
-                "\(.applicationName)打开\(\.$mode)"
+                "用\(.applicationName)打开夜灯",
+                "用\(.applicationName)开夜灯"
             ],
-            shortTitle: "打开模式",
+            shortTitle: "打开夜灯",
             systemImageName: "lightbulb.fill"
+        )
+        AppShortcut(
+            intent: StartPoliceIntent(),
+            phrases: [
+                "用\(.applicationName)打开警灯",
+                "用\(.applicationName)开警灯"
+            ],
+            shortTitle: "打开警灯",
+            systemImageName: "light.beacon.max.fill"
+        )
+        AppShortcut(
+            intent: StartSOSIntent(),
+            phrases: [
+                "用\(.applicationName)打开摩斯求救",
+                "用\(.applicationName)发求救信号"
+            ],
+            shortTitle: "摩斯求救",
+            systemImageName: "sos"
         )
         AppShortcut(
             intent: StartMarqueeIntent(),
