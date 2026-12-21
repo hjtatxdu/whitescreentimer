@@ -191,7 +191,7 @@ struct StartMarqueeIntent: AppIntent {
     )
     static var openAppWhenRun: Bool = true
 
-    @Parameter(title: "字幕内容")
+    @Parameter(title: "字幕内容", requestValueDialog: "要滚动显示什么文字？")
     var text: String
 
     @Parameter(title: "模板")
@@ -222,7 +222,7 @@ struct SetMinutesIntent: AppIntent {
     )
     static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "分钟数", description: "1 到 10")
+    @Parameter(title: "分钟数", description: "1 到 10", requestValueDialog: "亮屏多少分钟后退出？")
     var minutes: Int
 
     init() {}
@@ -245,7 +245,7 @@ struct SetMarqueeTextIntent: AppIntent {
     )
     static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "字幕内容")
+    @Parameter(title: "字幕内容", requestValueDialog: "字幕要改成什么文字？")
     var text: String
 
     @Parameter(title: "模板")
@@ -300,8 +300,8 @@ struct AutoNightLightShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: StartMarqueeIntent(),
             phrases: [
-                "用\(.applicationName)滚动显示\(\.$text)",
-                "用\(.applicationName)显示字幕\(\.$text)"
+                "用\(.applicationName)滚动显示字幕",
+                "用\(.applicationName)开始滚动字幕"
             ],
             shortTitle: "滚动字幕",
             systemImageName: "text.bubble.fill"
@@ -309,8 +309,8 @@ struct AutoNightLightShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: SetMinutesIntent(),
             phrases: [
-                "把\(.applicationName)的亮屏时长设为\(\.$minutes)分钟",
-                "用\(.applicationName)亮\(\.$minutes)分钟"
+                "设置\(.applicationName)的亮屏时长",
+                "\(.applicationName)亮屏时长设置"
             ],
             shortTitle: "设置亮屏时长",
             systemImageName: "timer"
@@ -318,7 +318,7 @@ struct AutoNightLightShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: SetMarqueeTextIntent(),
             phrases: [
-                "把\(.applicationName)的字幕改成\(\.$text)"
+                "修改\(.applicationName)的字幕内容"
             ],
             shortTitle: "改字幕内容",
             systemImageName: "character.cursor.ibeam"
