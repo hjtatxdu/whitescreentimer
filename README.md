@@ -34,6 +34,7 @@ WhiteScreenTimer/
     ├── EmergencyMode.swift           # 警灯 / 摩斯信号引擎 + 闪光灯控制
     ├── MarqueeMode.swift             # 滚动字幕：方向 / 模板 / 滚动引擎 / 屏幕旋转控制
     ├── VoiceControl.swift            # Siri / App Intents / 快捷指令 / URL Scheme 入口
+    ├── VoiceHelpView.swift           # 语音控制自检页（可复制、可试运行的链接）
     ├── Assets.xcassets/              # App 图标（台灯，单尺寸 1024）
     └── Info.plist                    # 显示名「自动夜灯」、支持横竖屏、强制浅色
 ```
@@ -86,6 +87,8 @@ WhiteScreenTimer/
 | 关闭自动夜灯 | 5 秒渐变还原亮度后退出 |
 
 在「快捷指令」App 里搜“自动夜灯”，可以把这些动作拼成自动化、桌面按钮，或改成自己顺口的说法。
+
+**如果 Siri 提示“用 Siri 打开快捷指令时遇到问题”**：这是侧载免费签名 App 常见的 Siri 索引问题，不是 App 逻辑错误。设置页 →「Siri 语音控制」→「语音控制与自检」里有一条 30 秒自检，以及 5 条可复制的 `autonightlight://` 链接；用「快捷指令 → 打开 URL」建 5 条（各 5 秒），之后说“嘿 Siri，夜灯”即可。这条路走的是系统快捷指令 App，不依赖 App 被 Siri 索引。
 
 也支持 URL Scheme（快捷指令的「打开 URL」、其它 App 唤起均可）：
 
