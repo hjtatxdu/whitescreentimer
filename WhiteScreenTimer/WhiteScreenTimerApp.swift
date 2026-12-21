@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 @main
 struct WhiteScreenTimerApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var store = SettingsStore()
+    @StateObject private var store = SettingsStore.shared
 
     var body: some Scene {
         WindowGroup {
