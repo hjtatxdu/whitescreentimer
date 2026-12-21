@@ -5,6 +5,9 @@ import Combine
 /// 滚动字幕（文字 / 模板 / 方向 / 速度 / 字号 / 屏幕方向）、常亮、退出时间
 final class SettingsStore: ObservableObject {
 
+    /// 全局唯一实例：Siri / 快捷指令 / URL 唤起时也要能改到同一份设置
+    static let shared = SettingsStore()
+
     private enum Key {
         static let minutes    = "exitMinutes"
         static let tone       = "screenToneHex"
@@ -159,6 +162,38 @@ final class SettingsStore: ObservableObject {
 
         let storedOrientation = MarqueeOrientation(rawValue: UserDefaults.standard.string(forKey: Key.marqueeOrientation) ?? "")
         self.marqueeOrientation = storedOrientation ?? .portrait
+    }
+
+    // MARK: - 语音 / 快捷指令下发的设置
+
+    /// 只覆盖请求里出现的字段，其余保持用户原来的选择。
+    /// 模式最后写入：这样字幕文字、方向等都先就位，切模式的 onChange 触发重启时已是新参数。
+    func applyVoice(_ request: VoiceRequest) {
+        if let templateID = request.templateID,
+           MarqueeTemplate.all.contains(where: { $0.id == templateID }) {
+            marqueeTemplateID = templateID
+        }
+        if let text = request.text, !text.isEmpty {
+            marqueeText = text
+        }
+        if let direction = request.direction {
+            marqueeDirection = direction
+        }
+        if let speed = request.speed {
+            marqueeSpeed = speed
+        }
+        if let fontSize = request.fontSize {
+            marqueeFontSize = fontSize
+        }
+        if let orientation = request.orientation {
+            marqueeOrientation = orientation
+        }
+        if let minutes = request.minutes {
+            self.minutes = minutes
+        }
+        if let mode = request.mode {
+            self.mode = mode
+        }
     }
 
     private static func isValidHex(_ hex: String) -> Bool {
