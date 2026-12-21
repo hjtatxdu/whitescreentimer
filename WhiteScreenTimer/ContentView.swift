@@ -92,6 +92,27 @@ struct ContentView: View {
             .onReceive(ticker) { _ in
                 checkDeadline()
             }
+            // Siri / 快捷指令：要求重新开始一次会话
+            .onReceive(NotificationCenter.default.publisher(for: .voiceStart)) { _ in
+                guard !finished else { return }
+                start()
+                applyOrientation()
+            }
+            // Siri / 快捷指令：要求立即退出
+            .onReceive(NotificationCenter.default.publisher(for: .voiceStop)) { _ in
+                finish()
+            }
+            // 快捷指令「打开 URL」/ 其它 App 跳转：autonightlight://start?...&autonightlight://stop
+            .onOpenURL { url in
+                guard let request = VoiceRequest(url: url) else { return }
+                store.applyVoice(request)
+                if request.stop {
+                    finish()
+                } else if !finished {
+                    start()
+                    applyOrientation()
+                }
+            }
             .onChange(of: scenePhase) { newPhase in
                 switch newPhase {
                 case .active:
