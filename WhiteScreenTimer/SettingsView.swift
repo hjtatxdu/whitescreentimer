@@ -135,6 +135,18 @@ struct SettingsView: View {
                          ? "当前是常亮状态，退出时间不生效；关闭「常亮」后此设置才会起作用。"
                          : "到达设定时长后，亮度用 5 秒渐变回原值并退出应用。")
                 }
+
+                Section {
+                    siriRow("用自动夜灯打开警灯", "直接进入某个模式")
+                    siriRow("用自动夜灯滚动显示今晚有雨", "指定字幕内容并开始滚动")
+                    siriRow("把自动夜灯的字幕改成生日快乐", "只改文字，不打开 App")
+                    siriRow("把自动夜灯的亮屏时长设为 8 分钟", "只改退出时间，不打开 App")
+                    siriRow("关闭自动夜灯", "5 秒渐变还原亮度后退出")
+                } header: {
+                    Text("Siri 语音控制")
+                } footer: {
+                    Text("装好后先手动打开一次 App，Siri 才会记住这些说法（说“嘿 Siri，用自动夜灯打开夜灯”即可）。也可以在「快捷指令」App 里搜“自动夜灯”，自己改说法或做成桌面按钮、自动化。")
+                }
             }
             .navigationTitle("设置")
             .navigationBarTitleDisplayMode(.inline)
@@ -143,6 +155,17 @@ struct SettingsView: View {
                     Button("完成") { dismiss() }
                 }
             }
+        }
+    }
+
+    /// 设置页里的一条 Siri 示例：说法 + 说明
+    private func siriRow(_ phrase: String, _ note: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("“\(phrase)”")
+                .font(.subheadline)
+            Text(note)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
