@@ -4,8 +4,6 @@ name: Build unsigned IPA
 # 产出"未签名 ipa"，再用 Sideloadly / AltStore 用你自己的 Apple ID 签名安装。
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -65,16 +63,24 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.2
-          name: 自动夜灯 v1.2.2
+          tag_name: v1.3.0
+          name: 自动夜灯 v1.3.0
           make_latest: true
           files: WhiteScreenTimer-unsigned.ipa
           body: |
-            ## 自动夜灯 v1.2.2（未签名 ipa）
+            ## 自动夜灯 v1.3.0（未签名 ipa）
 
-            ### 本版更新
-            - 滚动字幕的字号上限从 180 pt 提高到 **480 pt**：拉到最大时一个汉字约占屏幕高度的一半，远距离也能看清
-            - 超大字号会按屏幕高度自动收敛，横屏时不会被上下裁掉半截
+            ### 本版更新：接入 Siri 语音控制
+            - 说「用自动夜灯打开警灯」→ 直接进入对应模式（夜灯 / 警灯 / 摩斯求救 / 滚动字幕）
+            - 说「用自动夜灯滚动显示今晚有雨」→ 灌入字幕内容并开始滚动
+            - 说「把自动夜灯的字幕改成生日快乐」→ 只改字幕，不打开 App
+            - 说「把自动夜灯的亮屏时长设为 8 分钟」→ 只改退出时间，不打开 App
+            - 说「关闭自动夜灯」→ 5 秒渐变还原亮度后退出
+            - 新增 URL Scheme：`autonightlight://start?mode=marquee&text=...&minutes=5`、`autonightlight://stop`，可在快捷指令「打开 URL」或其它 App 里调用
+            - 设置页新增「Siri 语音控制」示例说明
+
+            ### 字幕滚动（上一版）
+            - 字号上限 480 pt，横屏时按屏幕高度自动收敛，不会被上下裁掉半截
 
             ### 滚动字幕模式
             - 整屏循环滚动一段自定义文字，适合店铺告示、路况提示、活动口播、生日祝福
