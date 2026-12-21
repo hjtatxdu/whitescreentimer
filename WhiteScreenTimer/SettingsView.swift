@@ -137,15 +137,15 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    siriRow("用自动夜灯打开警灯", "直接进入某个模式")
-                    siriRow("用自动夜灯滚动显示", "Siri 再问文字，说完即开始滚动")
-                    siriRow("修改自动夜灯的字幕内容", "Siri 再问文字，改完不打开 App")
-                    siriRow("设置自动夜灯的亮屏时长", "Siri 再问分钟数，只改退出时间")
-                    siriRow("关闭自动夜灯", "5 秒渐变还原亮度后退出")
+                    NavigationLink {
+                        VoiceHelpView()
+                    } label: {
+                        Label("语音控制与自检", systemImage: "mic.fill")
+                    }
                 } header: {
                     Text("Siri 语音控制")
                 } footer: {
-                    Text("装好后先手动打开一次 App，Siri 才会记住这些说法（说“嘿 Siri，用自动夜灯打开夜灯”即可）。也可以在「快捷指令」App 里搜“自动夜灯”，自己改说法或做成桌面按钮、自动化。")
+                    Text("Siri 说“用 Siri 打开快捷指令时遇到问题”，或根本认不出这个 App 时，进去按自检步骤走一遍；里面备了可直接复制、可直接试运行的链接，绕开 Siri 的索引也能用。")
                 }
             }
             .navigationTitle("设置")
@@ -155,17 +155,6 @@ struct SettingsView: View {
                     Button("完成") { dismiss() }
                 }
             }
-        }
-    }
-
-    /// 设置页里的一条 Siri 示例：说法 + 说明
-    private func siriRow(_ phrase: String, _ note: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("“\(phrase)”")
-                .font(.subheadline)
-            Text(note)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
