@@ -138,9 +138,9 @@ struct SettingsView: View {
 
                 Section {
                     siriRow("用自动夜灯打开警灯", "直接进入某个模式")
-                    siriRow("用自动夜灯滚动显示今晚有雨", "指定字幕内容并开始滚动")
-                    siriRow("把自动夜灯的字幕改成生日快乐", "只改文字，不打开 App")
-                    siriRow("把自动夜灯的亮屏时长设为 8 分钟", "只改退出时间，不打开 App")
+                    siriRow("用自动夜灯滚动显示", "Siri 再问文字，说完即开始滚动")
+                    siriRow("修改自动夜灯的字幕内容", "Siri 再问文字，改完不打开 App")
+                    siriRow("设置自动夜灯的亮屏时长", "Siri 再问分钟数，只改退出时间")
                     siriRow("关闭自动夜灯", "5 秒渐变还原亮度后退出")
                 } header: {
                     Text("Siri 语音控制")
